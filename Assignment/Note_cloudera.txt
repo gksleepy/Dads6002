@@ -1,0 +1,90 @@
+as1---------------------------------
+nano income.txt
+
+nano generate_data.py
+python generate_data.py
+
+nano mapper.py
+cat income.txt | python mapper.py | head
+
+nano reducer.py
+cat income.txt | python mapper.py | sort | python reducer.py
+
+
+which hadoop
+hadoop version
+find / -name "*streaming*.jar" 2>/dev/null
+hdfs dfs -ls /
+
+hdfs dfs -mkdir input
+hdfs dfs -ls /
+
+hdfs dfs -mkdir /input
+hdfs dfs -ls /
+
+
+
+
+
+
+
+hdfs dfs -put income.txt /input
+hdfs dfs -ls /input
+
+#run hadoop
+hadoop jar /usr/lib/hadoop-mapreduce/hadoop-streaming-2.6.0-cdh5.13.0.jar \
+-file mapper.py \
+-mapper mapper.py \
+-file reducer.py \
+-reducer reducer.py \
+-input /input/income.txt \
+-output /output
+
+hadoop jar /usr/lib/hadoop-mapreduce/hadoop-streaming-2.6.0-cdh5.13.0.jar -file mapper.py -mapper mapper.py -file reducer.py -reducer reducer.py -input /input/income.txt -output /output
+
+hdfs dfs -cat /output/part-00000
+
+
+
+hdfs dfs -get /output/part-00000
+ls
+
+
+
+#transfer file winscp--------------------------------
+#ตั้งค่า FileZilla
+#เปิด FileZilla บน Windows
+Host 127.0.0.1
+Username cloudera
+Password cloudera
+Port 2222
+#แต่ Port 2222 ใช้ได้ก็ต่อเมื่อ VirtualBox ตั้ง Port Forwarding ไว้
+
+
+as2---------------------------------
+#rdd_pyspark.py
+#as2_output/part-00000
+#sparksql.py
+
+# pyspark
+hdfs dfs -mkdir -p /user/cloudera/input
+hdfs dfs -put -f income.txt /user/cloudera/input/
+hdfs dfs -ls /user/cloudera/input
+
+hdfs dfs -rm -r /user/cloudera/as2_output
+
+spark-submit rdd_pyspark.py
+
+hdfs dfs -cat /user/cloudera/as2_output/part-00000
+
+# sparksql
+hdfs dfs -rm -r /user/cloudera/as2_output_sql
+
+spark-submit sparksql.py
+
+hdfs dfs -cat /user/cloudera/as2_output_sql/part-00000
+
+hdfs dfs -get /user/cloudera/as2_output /home/cloudera/
+hdfs dfs -get /user/cloudera/as2_output_sql /home/cloudera/
+
+
